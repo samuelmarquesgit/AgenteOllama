@@ -7,3 +7,13 @@ __pycache__/
 *.log
 data/*.db
 node_modules/
+
+# F-RESERVA: reservas confirmadas (dados de clientes, não versionar)
+agendamentos.txt
+
+# Perguntas reais de clientes (podem ter dados pessoais); o resultado mascarado pode ir para o git
+docs/revisao/perguntas_reais.csv
+docs/revisao/perguntas_reais.txt
+
+# Scripts do Kanban (números das issues e do projeto, gerados localmente)
+.kanban/

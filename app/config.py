@@ -33,6 +33,12 @@ VARIAVEIS: dict[str, Variavel] = {v.nome: v for v in (
     Variavel("OLLAMA_TIMEOUT_REESCRITA", "10", "Tempo máximo (s) da reescrita de contexto; depois disso, usa a pergunta original."),
     Variavel("TORK_SERVIR_SUGESTOES", "false", "true reaproveita respostas da IA ainda não revisadas para perguntas quase idênticas (RT-002; padrão false desde D032)."),
     Variavel("TORK_CLASSIFICAR_RISCO", "true", "Antes de gerar, a IA classifica a pergunta; RISCO não é respondido pela IA (G27, D033)."),
+    Variavel("OLLAMA_MODELO_EXTRACAO", "qwen2.5:1.5b", "Modelo pequeno e livre (Apache 2.0) que extrai o horário no F-RESERVA."),
+    Variavel("OLLAMA_KEEP_ALIVE", "30m", "Tempo que o Ollama mantém o modelo carregado após uma chamada (evita recarregar a cada pergunta)."),
+    Variavel("TORK_ARQUIVO_AGENDAMENTOS", "agendamentos.txt", "Arquivo onde o F-RESERVA grava as reservas confirmadas pela equipe."),
+    Variavel("TORK_API_TOKEN", "", "Se preenchido, /metricas e /faqs exigem o cabeçalho Authorization: Bearer <token>; vazio = sem token (uso local)."),
+    Variavel("TORK_LIMITE_POR_MINUTO", "30", "Máximo de mensagens por minuto por IP em POST /chat (0 desliga o limite)."),
+    Variavel("TORK_RETENCAO_DIAS", "90", "Dias que atendimentos e avaliações ficam no banco; `python -m app.db.retencao` apaga os mais antigos."),
 )}
 
 

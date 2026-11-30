@@ -22,6 +22,9 @@
 | 0006 | [Análise crítica](0006-Analise-Critica.md) | Todos | 11 perguntas críticas sobre o projeto; recomendação de escopo | 🔶 Proposta |
 | 0007 | [Tasks: reinício do projeto](0007-Tasks-Reinicio-do-Projeto.md) | Todos | Plano de longo prazo: 10 épicos, 55 tasks, críticas e notas | 🔶 Proposta (após a entrega de 29/11) |
 | **0018** | [**Plano de entrega: 29/11**](0018-Plano-de-Entrega-29-11.md) | Todos | **Plano vigente até a entrega:** escopo P0/P1/P2, cronograma diário, riscos, 11 perguntas | 🔴 **Prioritário** |
+| **0022** | [**Validação do projeto SCTEC**](0022-Validacao-SCTEC-Agentes-de-IA.md) | Todos | Requisitos e critérios do projeto avaliativo SCTEC aplicados ao Tork (F-RESERVA), status e tasks SC-01–SC-17 | 🔴 **Prioritário** |
+| 0023 | [Planejamento completo do agente](0023-Planejamento-Completo-Agente-ToolExpert.md) | Todos | As 13 fases do agente (descoberta a melhoria contínua) com o estado de cada tarefa e o roadmap até a v1.0 | ✅ Vigente |
+| 0024 | [Kanban no GitHub](0024-Kanban-GitHub.md) | Todos | Quadro, issues por commit semântico, PR que fecha as issues e tag (`scripts/github/kanban.sh`) | ✅ Vigente |
 
 ## Produto e experiência
 

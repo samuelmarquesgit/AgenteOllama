@@ -1,0 +1,38 @@
+# Sobe o Tork e o Ollama juntos:   docker compose up -d
+# Na primeira vez, baixe os modelos dentro do contêiner do Ollama:
+#   docker compose exec ollama ollama pull llama3.2
+#   docker compose exec ollama ollama pull qwen2.5:1.5b
+# Chat: http://localhost:8000
+services:
+  tork:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      BANCO_SQLITE: /app/data/loja.db
+      TORK_API_TOKEN: ${TORK_API_TOKEN:-}        # defina antes de expor fora da máquina
+      TORK_LIMITE_POR_MINUTO: ${TORK_LIMITE_POR_MINUTO:-30}
+    volumes:
+      - tork-dados:/app/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-modelos:/root/.ollama
+    restart: unless-stopped
+    # Com GPU NVIDIA (e o NVIDIA Container Toolkit instalado), descomente:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  tork-dados:
+  ollama-modelos:

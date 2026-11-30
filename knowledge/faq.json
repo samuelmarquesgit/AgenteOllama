@@ -1527,13 +1527,18 @@
     "variacoes": [
       "vida útil da bateria da ferramenta",
       "bateria perdendo autonomia é normal",
-      "quantos ciclos de carga a bateria aguenta"
+      "quantos ciclos de carga a bateria aguenta",
+      "a bateria está fraca",
+      "bateria fraca acaba rápido",
+      "a bateria não segura carga como antes",
+      "a bateria da parafusadeira está fraca"
     ],
     "palavras_chave": [
       "vida util",
       "anos",
       "ciclos",
-      "perdendo autonomia"
+      "perdendo autonomia",
+      "bateria fraca"
     ],
     "resposta": "Depende do uso, da temperatura e dos cuidados. Com o tempo, toda bateria perde capacidade de forma gradual. Para prolongar a vida útil, evite calor excessivo, não guarde descarregada por longos períodos e use o carregador indicado pelo fabricante.",
     "fonte": "Redação própria assistida por IA (2026-11-24) — revisar com especialista",
@@ -2484,7 +2489,9 @@
     "variacoes": [
       "posso segurar a peça com a mão para furar",
       "morsa ou grampo para fixar",
-      "peça girando junto com a broca"
+      "peça girando junto com a broca",
+      "para que serve uma morsa de bancada",
+      "qual morsa usar para prender a peça"
     ],
     "palavras_chave": [
       "prender a peca",

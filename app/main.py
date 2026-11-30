@@ -14,7 +14,7 @@ GET    /loja                   -> unidades, horários, formas de pagamento e pol
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -27,6 +27,7 @@ from app.db.repositorios import AtendimentoRepository, CatalogoRepository, Filtr
 from app.intencoes import produto_publico
 from app.memoria import Memoria
 from app.metricas import metricas
+from app.protecao import OFERTA_ATENDENTE, OPCAO_ATENDENTE, ContadorDeFalhas, LimitadorDeTaxa, token_valido
 
 PASTA_STATIC = Path(__file__).resolve().parent.parent / "static"
 ORIGENS_COM_CONTEXTO = {"banco", "agente", "catalogo", "loja"}
@@ -34,10 +35,13 @@ ORIGENS_COM_CONTEXTO = {"banco", "agente", "catalogo", "loja"}
 config.carregar_env()  # .env opcional (RT-012); não sobrescreve o ambiente
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("agente")
-app = FastAPI(title="Agente da loja de ferramentas", version="0.6.0")
+app = FastAPI(title="Agente da loja de ferramentas", version="0.7.0")
 agente = Agente()
 memoria = Memoria()
 fluxos = Fluxos(lambda: agente.con)  # F-TROCA e F-HUMANO (P1.4)
+limitador = LimitadorDeTaxa()        # TORK_LIMITE_POR_MINUTO mensagens por minuto por IP
+falhas = ContadorDeFalhas()          # G21: 2 respostas sem sucesso seguidas -> oferece atendente
+MSG_LIMITE = "Muitas mensagens em pouco tempo. Aguarde um minuto e tente de novo."
 app.mount("/static", StaticFiles(directory=PASTA_STATIC), name="static")
 
 
@@ -75,8 +79,18 @@ def health():
     return {"status": "ok", "faqs": total, "aprendidas": aprendidas}
 
 
-@app.post("/chat", response_model=RespostaChat)
-def chat(pergunta: Pergunta):
+def _exigir_token(authorization: str | None) -> None:
+    """Endpoints internos exigem `Authorization: Bearer <TORK_API_TOKEN>` quando o token está configurado."""
+    if not token_valido(authorization):
+        raise HTTPException(status_code=401, detail="Token ausente ou inválido.")
+
+
+@app.post("/chat", response_model=RespostaChat, responses={429: {"description": "Limite de mensagens por minuto."}})
+def chat(pergunta: Pergunta, request: Request):
+    cliente = request.client.host if request.client else "desconhecido"
+    if not limitador.permitir(cliente):
+        metricas.registrar_resposta("limite", None, ["limite_por_minuto"])
+        return JSONResponse(status_code=429, content={"detail": MSG_LIMITE})
     if not pergunta.message.strip():
         return JSONResponse(status_code=422, content={"detail": "Mensagem vazia."})
 
@@ -91,6 +105,7 @@ def _responder(pergunta: Pergunta) -> dict:
     fluxo = fluxos.tratar(pergunta.conversationId, pergunta.message)
     if fluxo:
         log.info("chat origem=fluxo passo=%s encerrado=%s", fluxo.passo, fluxo.encerrado)
+        falhas.registrar(pergunta.conversationId, "fluxo")
         return fluxo.para_dict()
 
     historico = memoria.historico(pergunta.conversationId)
@@ -107,7 +122,12 @@ def _responder(pergunta: Pergunta) -> dict:
         resposta.matchedFaqId, resposta.confidence, resposta.origem, resposta.statusConteudo, len(historico),
         resposta.perguntaInterpretada is not None, ",".join(resposta.guardrails) or "-",
     )
-    return {**resposta.para_dict(), "opcoes": [], "fluxoAberto": False}
+    dados = {**resposta.para_dict(), "opcoes": [], "fluxoAberto": False}
+    if falhas.registrar(pergunta.conversationId, resposta.origem):  # G21
+        dados["answer"] = f"{dados['answer']}\n\n{OFERTA_ATENDENTE}"
+        dados["guardrails"] = [*dados["guardrails"], "G21:fallbacks_seguidos"]
+        dados["opcoes"] = [OPCAO_ATENDENTE]
+    return dados
 
 
 class Avaliacao(BaseModel):
@@ -121,9 +141,10 @@ def avaliar(avaliacao: Avaliacao):
     AtendimentoRepository(agente.con).avaliar(avaliacao.conversationId, avaliacao.util)
 
 
-@app.get("/metricas")
-def ver_metricas():
+@app.get("/metricas", responses={401: {"description": "Token ausente ou inválido."}})
+def ver_metricas(authorization: str | None = Header(default=None)):
     """RT-011: agregados anônimos (origens, status do conteúdo, guardrails, IA e latência por etapa)."""
+    _exigir_token(authorization)
     return metricas.resumo()
 
 
@@ -131,10 +152,12 @@ def ver_metricas():
 def esquecer_conversa(conversa_id: str):
     memoria.esquecer(conversa_id)
     fluxos.esquecer(conversa_id)
+    falhas.esquecer(conversa_id)
 
 
-@app.get("/faqs")
-def faqs():
+@app.get("/faqs", responses={401: {"description": "Token ausente ou inválido."}})
+def faqs(authorization: str | None = Header(default=None)):
+    _exigir_token(authorization)
     return [
         {"id": f.id, "categoria": f.categoria, "pergunta": f.pergunta, "status": f.status}
         for f in agente.faqs

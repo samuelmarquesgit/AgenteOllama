@@ -1,8 +1,9 @@
-ollama
-fastapi
-uvicorn
-httpx
+# Versões fixadas na faixa testada (pip install -r requirements.txt). Atualize uma de cada vez e rode os testes.
+ollama>=0.6.3,<0.7
+fastapi>=0.165.0,<0.166
+uvicorn>=0.55.0,<0.56
+httpx>=0.29.0,<0.30
 # testes
-pytest
-httpx2  # cliente usado pelo TestClient do Starlette (o httpx está obsoleto para testes)
-ruff  # lint (CI)
+pytest>=9.2.0,<10
+httpx2>=2.16.2,<3  # cliente usado pelo TestClient do Starlette (o httpx está obsoleto para testes)
+ruff>=0.17.6,<0.18  # lint (CI)
