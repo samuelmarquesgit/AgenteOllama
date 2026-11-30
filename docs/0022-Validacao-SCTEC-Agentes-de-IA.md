@@ -8,10 +8,10 @@
 
 ## Situação em 30/11/2026 (v0.7.0)
 
-✅ **Código pronto e testado** (critérios 1 a 6): `app/reserva.py` + `agente.py`, 48 testes novos. ✅ LEIA-ME de 1
-página e fluxo em [`docs/entrega/`](entrega/). **Falta, e só você pode fazer:** baixar o `qwen2.5:1.5b` (SC-01),
-testar com o modelo real (SC-11), tirar os 3 prints (SC-12), gravar o vídeo (SC-15), commit/PR/tag (SC-16) e entregar
-(SC-17). Passo a passo: [`entrega/PASSO-A-PASSO-TESTES.md`](entrega/PASSO-A-PASSO-TESTES.md) (modelo, teste real e prints), [`entrega/ROTEIRO-VIDEO.md`](entrega/ROTEIRO-VIDEO.md) (vídeo) e [`0024`](0024-Kanban-GitHub.md) (commit, PR e tag pelo Kanban).
+✅ **Código pronto e testado** (critérios 1 a 6): `app/reserva.py` + `agente.py`, 48 testes novos, no `main` desde o
+PR #10. ✅ LEIA-ME de 1 página e fluxo em [`docs/entrega/`](entrega/). ✅ Modelo real testado: **11/12 (92%)**,
+0,2 s por frase (SC-11). ✅ Prints e vídeo prontos ([`entrega/PRINTS.md`](entrega/PRINTS.md); link do vídeo no
+`README.md`). **Falta:** a tag `v0.7.0` (SC-16) e entregar ao docente (SC-17). Passo a passo: [`entrega/PASSO-A-PASSO-TESTES.md`](entrega/PASSO-A-PASSO-TESTES.md) (modelo, teste real e prints), [`entrega/ROTEIRO-VIDEO.md`](entrega/ROTEIRO-VIDEO.md) (vídeo) e [`0024`](0024-Kanban-GitHub.md) (commit, PR e tag pelo Kanban).
 
 ## Resumo (análise de 29/11, antes da v0.7.0)
 
@@ -60,10 +60,10 @@ Criar um agente de IA em Python, que funcione no terminal, e faça o seguinte:
 
 | # | Entrega | Situação | Falta |
 |---|---------|----------|-------|
-| 1 | Arquivo do código `agente.py` | 🟡 Existe (versão de terminal, 52 linhas, 2 comentários) | F-RESERVA + comentários em cada parte |
-| 2 | LEIA-ME de **1 página** (instalação, desenho do fluxo, 3 limites) | ❌ O `README.md` é completo, mas tem várias páginas e não traz os 3 limites nem o fluxo pedido | Escrever `LEIA-ME.pdf` (LibreOffice Writer) |
-| 3 | 3 prints: (1) confirmado com S; (2) horário ocupado ou inexistente; (3) cancelado com N | ❌ | Depende do F-RESERVA |
-| 4 | Vídeo de até 5 min com o agente funcionando e a explicação de como foi feito | ❌ O vídeo de reserva do `0018` (P0.8) também não foi gravado | Gravar no OBS |
+| 1 | Arquivo do código `agente.py` | ✅ F-RESERVA comentado parte a parte (`agente.py` + `app/reserva.py`) | — |
+| 2 | LEIA-ME de **1 página** (instalação, desenho do fluxo, 3 limites) | ✅ `docs/entrega/LEIA-ME.pdf` (também `.odt` e `.docx`) | — |
+| 3 | 3 prints: (1) confirmado com S; (2) horário ocupado ou inexistente; (3) cancelado com N | ✅ `docs/entrega/0006.png`, `0007.png` e `0008.png` (índice em `entrega/PRINTS.md`) | — |
+| 4 | Vídeo de até 5 min com o agente funcionando e a explicação de como foi feito | ✅ Gravado; link na seção "Video" do `README.md` | Conferir se o link abre para o docente |
 
 ## 4. Requisitos da aplicação
 
@@ -133,7 +133,7 @@ Em ordem de execução. As estimativas são de uma pessoa.
 
 ### Código (critérios 1–6)
 
-- [ ] **SC-01** · `ollama pull qwen2.5:1.5b` e testar o "Olá" com ele (15 min)
+- [x] **SC-01** · `ollama pull qwen2.5:1.5b` e testar o "Olá" com ele (15 min). Evidência: `entrega/0001.png` e `0002.png`
 - [x] **SC-02** · Criar `ver_horarios_livres()` com uma lista fixa de horários de retirada (`["08h", "10h", "14h", "16h"]`) (10 min)
 - [x] **SC-03** · Criar `extrair_horario(mensagem)`: prompt pedindo **só** o horário no formato `HHh`, ou `NENHUM`; `temperature=0`; normalizar a saída do modelo ("14:00", "às 14", "2 da tarde" → `14h`) (1 h)
 - [x] **SC-04** · Detectar a intenção de reserva ("reservar", "agendar", "retirar") e abrir o F-RESERVA no `agente.py` (30 min)
@@ -143,15 +143,15 @@ Em ordem de execução. As estimativas são de uma pessoa.
 - [x] **SC-08** · Com S, gravar uma linha em `agendamentos.txt` (data, horário, resumo); com N, cancelar sem gravar. Pôr `agendamentos.txt` no `.gitignore` (20 min)
 - [x] **SC-09** · Comentar o `agente.py` bloco a bloco: o que cada parte faz e por quê (30 min)
 - [x] **SC-10** · Testes automáticos do F-RESERVA com o Ollama falso do `conftest.py`: horário livre, ocupado, inexistente, S, N, 3 tentativas (1 h)
-- [ ] **SC-11** · Testar com o modelo real 10 frases diferentes e anotar os acertos (é a prova do critério 1) (30 min)
+- [x] **SC-11** · Testar com o modelo real 10 frases diferentes e anotar os acertos (é a prova do critério 1) (30 min). **Resultado (30/11):** `qwen2.5:1.5b` acertou **11/12 (92%)**, 0,2 s por frase; o `llama3.2` teve o mesmo placar. O erro foi o mesmo nos dois modelos: "às quatro da tarde" virou 14h (esperado 16h). O horário errado continua passando pela validação e pela confirmação da equipe. Evidência: `entrega/0003.png` e `0004.png`
 
 ### Entregas (critérios 7–8)
 
-- [ ] **SC-12** · Tirar os 3 prints no terminal: confirmado com S, horário ocupado ou inexistente, cancelado com N (15 min)
+- [x] **SC-12** · Tirar os 3 prints no terminal: confirmado com S, horário ocupado ou inexistente, cancelado com N (15 min). Evidência: `entrega/0006.png` (S, gravado em `agendamentos.txt`), `0007.png` (15h, 11h e 09h ocupados → 3 tentativas) e `0008.png` (N, nada salvo)
 - [x] **SC-13** · Desenhar o fluxo no draw.io (seção 8) e exportar em PNG (30 min)
 - [x] **SC-14** · Escrever o LEIA-ME de 1 página no LibreOffice: instalação e execução, desenho do fluxo e 3 limites (seção 9). Exportar em PDF (1 h)
-- [ ] **SC-15** · Ensaiar e gravar o vídeo de até 5 min no OBS (roteiro na seção 10). Conferir a duração (1 h)
-- [ ] **SC-16** · Commit em branch `feat/f-reserva-sctec`, PR, merge e tag `v0.7.0` (o `CHANGELOG.md` já está atualizado) (30 min)
+- [x] **SC-15** · Ensaiar e gravar o vídeo de até 5 min no OBS (roteiro na seção 10). Conferir a duração (1 h). Link na seção "Video" do `README.md`
+- [ ] **SC-16** · Commit em branch `feat/f-reserva-sctec`, PR, merge e tag `v0.7.0` (o `CHANGELOG.md` já está atualizado) (30 min). Commits e PR feitos (PR #10, branch `feat/v0.7.0-sctec`, mergeado); **falta a tag `v0.7.0`**
 - [ ] **SC-17** · Entregar ao docente: `agente.py`, LEIA-ME, 3 prints e vídeo
 
 **Total estimado:** cerca de 9 h.
