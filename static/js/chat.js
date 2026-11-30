@@ -277,6 +277,8 @@ function mostrarBoasVindas(completa = true) {
     textos.appendChild(el("p", "", "Assistente da ToolExpert. Posso ajudar você a encontrar ferramentas, escolher a certa para o seu trabalho e tirar dúvidas sobre pedidos, pagamento e trocas."));
     cabeca.appendChild(textos);
     caixa.appendChild(cabeca);
+    // LGPD: o cliente precisa saber que fala com uma IA e como os dados são tratados.
+    caixa.appendChild(el("p", "dica aviso-ia", "Sou uma inteligência artificial. Suas mensagens são usadas só para responder e melhorar o atendimento; dados pessoais são mascarados. Para falar com uma pessoa, peça um atendente."));
   } else {
     caixa.appendChild(el("p", "", "Como posso ajudar?"));
   }
