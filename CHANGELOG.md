@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.7.0] — 2026-11-30 — Entrega SCTEC (F-RESERVA) e pendências do planejamento (docs/0023)
+
+### Adicionado
+- **F-RESERVA** (`app/reserva.py`, `agente.py`): reserva de produto para retirada na loja, como pede o projeto
+  avaliativo SCTEC (`docs/0022`). O LLM `qwen2.5:1.5b` (Apache 2.0) extrai o horário; a ferramenta simulada
+  `ver_horarios_livres()` devolve 08h, 10h, 14h e 16h; horário fora da lista mostra os livres; a **equipe** vê o
+  resumo e confirma com S/N; só com S a reserva é gravada em `agendamentos.txt`; no máximo 3 tentativas. Proteção
+  contra horário inventado pelo LLM e regra de reserva quando o Ollama está fora do ar. 48 testes.
+- **Perguntas reais de clientes** (`tests/eval/perguntas_reais.py`): lê `docs/revisao/perguntas_reais.csv` (fora do
+  git), mascara dados pessoais, mostra para onde cada pergunta vai e gera relatório e planilha com a ação sugerida.
+- **G21 ampliado** (`app/protecao.py`): 2 respostas "sem resposta" seguidas fazem o Tork oferecer um atendente,
+  na API (com botão) e no terminal.
+- **Limite por minuto** em `POST /chat` (`TORK_LIMITE_POR_MINUTO`, padrão 30 por IP; resposta 429 amigável).
+- **Token** opcional para `/metricas` e `/faqs` (`TORK_API_TOKEN`); o chat continua público.
+- **LGPD:** aviso de atendimento por IA no chat e no terminal; retenção e exclusão de dados
+  (`python -m app.db.retencao simular|aplicar|excluir`, `TORK_RETENCAO_DIAS`, padrão 90).
+- **Docker:** `Dockerfile`, `docker-compose.yml` (Tork + Ollama) e `.dockerignore` (ainda não testados numa máquina com Docker).
+- **Entrega SCTEC** em `docs/entrega/`: LEIA-ME de 1 página (`.pdf`, `.odt`, `.docx`), fluxo em PNG e draw.io,
+  roteiro dos 3 prints e do vídeo.
+- Planejamento completo do agente em 13 fases (`docs/0023`) e validação do projeto SCTEC (`docs/0022`).
+
+### Alterado
+- `OLLAMA_KEEP_ALIVE` (padrão 30 min): o modelo fica carregado entre perguntas.
+- Fluxos guiados aceitam 3 respostas não entendidas antes de encerrar (antes eram 2).
+- `requirements.txt` com versões fixadas na faixa testada.
+- Variações novas nas FAQs 069 (bateria fraca) e 115 (morsa de bancada).
+
+### Corrigido
+- A tolerância a erro de digitação não aproxima mais "franca" de "fraca" (`NAO_CONFUNDIR` em `app/busca.py`).
+
+### Limitações conhecidas
+- O F-RESERVA foi testado com o LLM simulado; falta conferir os acertos com o `qwen2.5:1.5b` real (SC-11 do `0022`).
+- O F-RESERVA existe só no terminal (é o canal da avaliação); a API e o chat web ainda não o oferecem.
+- As 150 FAQs continuam sem revisão humana.
+
 ## [0.6.0] — 2026-11-24 — Falhar fechado em perguntas de risco (análise crítica pós-v0.5.0)
 
 ### Segurança
