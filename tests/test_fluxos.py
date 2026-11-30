@@ -95,11 +95,11 @@ def test_motivo_ja_na_primeira_mensagem_pula_a_pergunta(fluxos):
 
 
 def test_resposta_nao_entendida_repete_e_depois_desiste(fluxos):
-    _, primeira, segunda = _conversa(fluxos, "quero devolver", "hmm", "sei la")
-    assert primeira.passo == "troca_motivo"
-    assert "não entendi" in primeira.answer
-    assert segunda.passo == "nao_entendido"
-    assert segunda.encerrado
+    _, primeira, segunda, terceira = _conversa(fluxos, "quero devolver", "hmm", "sei la", "talvez")
+    assert primeira.passo == segunda.passo == "troca_motivo"
+    assert "não entendi" in primeira.answer and "não entendi" in segunda.answer
+    assert terceira.passo == "nao_entendido"  # 3ª resposta não entendida encerra o fluxo
+    assert terceira.encerrado
     assert not fluxos.ativo("c1")
 
 

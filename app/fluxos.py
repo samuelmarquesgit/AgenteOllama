@@ -25,7 +25,7 @@ from app.guardrails import mascarar_dados_pessoais
 ORIGEM = "fluxo"
 LIMITE_RESUMO = 300
 MAX_CONVERSAS = 1000
-MAX_TENTATIVAS = 2  # respostas não entendidas no mesmo passo antes de sair do fluxo
+MAX_TENTATIVAS = 3  # respostas não entendidas no mesmo passo antes de sair do fluxo (igual ao F-RESERVA)
 
 INICIO_HUMANO = re.compile(
     r"\b((falar|falo|conversar|chamar|chama|passa\w*|transfer\w*)\b.{0,20}\b(atendente|humano|pessoa|vendedor)"
