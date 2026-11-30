@@ -209,3 +209,10 @@ def test_pergunta_identica_ganha_empate_de_nota():
     cobertura = faq(id="COB", chaves=["conservar"])
     r = buscar("Como conservar minhas ferramentas?", [cobertura, exata])
     assert r[0].faq.id == "EXATA"
+
+
+def test_tolerancia_nao_confunde_pares_conhecidos():
+    from app.busca import _parecido
+
+    assert not _parecido("franca", "fraca")      # "capital da França" x "bateria fraca"
+    assert _parecido("furadeira", "furadiera")   # erro de digitação comum continua tolerado

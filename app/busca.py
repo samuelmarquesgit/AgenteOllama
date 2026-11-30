@@ -74,11 +74,17 @@ def tokens(texto: str) -> set[str]:
     return resultado
 
 
+# Pares que a tolerância a erro de digitação NÃO deve aproximar: palavras diferentes que ficam
+# parecidas demais ("capital da França" caía na FAQ de bateria fraca). Acrescente aqui quando a
+# avaliação com perguntas reais (tests/eval/perguntas_reais.py) mostrar uma colisão nova.
+NAO_CONFUNDIR = {frozenset(par) for par in [("franca", "fraca")]}
+
+
 def _parecido(a: str, b: str) -> bool:
     """Tolera erros simples de digitação em palavras de 5+ letras."""
     if a == b:
         return True
-    if len(a) < 5 or len(b) < 5:
+    if len(a) < 5 or len(b) < 5 or frozenset((a, b)) in NAO_CONFUNDIR:
         return False
     return SequenceMatcher(None, a, b).ratio() >= 0.84
 
