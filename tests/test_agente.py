@@ -215,7 +215,7 @@ def _ollama_simulado(monkeypatch, chat):
 def test_perguntar_ao_ollama_envia_instrucao_e_pergunta(monkeypatch):
     recebido = {}
 
-    def chat(model, messages, options):
+    def chat(model, messages, options, keep_alive=None):
         recebido.update(model=model, messages=messages, options=options)
         return {"message": {"content": "  resposta  "}}
 

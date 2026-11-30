@@ -129,7 +129,8 @@ def _chat_ollama(mensagens: list[dict], temperatura: float, timeout: float | Non
             cliente = ollama.Client(host=config.texto("OLLAMA_HOST") or None,
                                     timeout=timeout or config.segundos("OLLAMA_TIMEOUT"))
             r = cliente.chat(model=config.texto("OLLAMA_MODELO"), messages=mensagens,
-                             options={"temperature": temperatura})
+                             options={"temperature": temperatura},
+                             keep_alive=config.texto("OLLAMA_KEEP_ALIVE"))  # modelo fica carregado
             texto = r["message"]["content"].strip() or None
         except Exception as erro:  # noqa: BLE001 - qualquer falha do LLM vira fallback seguro
             log.warning("Ollama indisponível ou lento: %s", type(erro).__name__)
